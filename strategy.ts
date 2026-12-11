@@ -15,8 +15,18 @@
 //    losers stay small and runners get size — and exits on a 20% stop-loss, a trailing
 //    stop that only arms at +200%, or a 300-slot age limit. No fixed take-profit: the
 //    whole edge is the rare 3-10x runner, and a take-profit sells it.
-//  - A dip-buying mode and a reserve-crossing mode were built and swept too; both lose
-//    in the real sim and are switched off by default (dipOn / rqOn).
+//  - Reviser (2026-12-11): the builder's +4.50 SOL dev score rides on 2 lottery coins
+//    (top +3.82, 2nd +2.57; ex-top-3 the bot loses -2.29 SOL) and stress copies lose
+//    money 18/20 (median -2.93 SOL). Sweeps on the local sim showed: take-profit at
+//    +30-100% DESTROYS value (the edge IS the rare runner); stricter entry (>=15
+//    distinct buyers, 3 SOL stake) looks sturdier in the sim (+3.94, both halves
+//    positive) BUT the real grade-local run gives only +1.57 SOL for it — the local
+//    sim's fail-key model flatters it (without failed txs it drops to +1.63), so the
+//    strict variant was REJECTED. The robust improvement that survives the real
+//    grade is a shorter max hold: 300 -> 60 slots (held longer only while up >=50%),
+//    which lifts wins 15 -> 29, cuts drawdown 0.178 -> 0.100, and halves the
+//    ex-top-3 bleed (-2.29 -> -1.10 SOL). Everything else stays at the builder's
+//    defaults. Dev grade (process driver) is the verdict — see the tracking file.
 // One entry per coin per mode, ever. At most 5 positions. Fully deterministic: no clock,
 // no randomness, iteration only over insertion-ordered maps fed by the batch stream.
 
@@ -126,7 +136,7 @@ export const DEFAULT_PARAMS: Params = {
   trailArm: 2,
   trail: 0.3,
   rqTrail: 0,
-  maxHold: 300,
+  maxHold: 60,
   holdIfUp: 0.5,
   maxPositions: 5,
 };
